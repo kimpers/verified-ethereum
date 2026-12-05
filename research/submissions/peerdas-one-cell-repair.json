@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Recover the exact 2,048-byte EIP-8479 target cell in 37,057 online scalar multiplications",
+  "claim": "For any 64 cells with accepted length-seven branches to the versioned root of a valid fixed-size blob, a received pivot and any target index, either an authentication path witnesses a trace collision or the same metered arithmetic pass counts 37,057 online scalar multiplications and its serialized output equals the original 2,048-byte target cell. The repair uses received cells and public tables; the original blob and its degree-below-8192 polynomial are specification witnesses, not algorithm inputs.",
+  "novelty": "The original one-cell derivation on this PR combined the 64 received transforms by pivoted interpolation and counted 37,184 products. Changing the common coordinate origin to the target makes one branch at each level of the output FFT have selector zero. The specialized pass returns the same coefficients evaluated at the target while omitting 1+2+4+8+16+32+64 products. The proof authenticates the received cells at their original indices and proves exact byte-vector equality using the existing chunk serializer. This supersedes the earlier schedule; it is not a separate result for credit.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/frisitano/EIPs/blob/6884a13b7afebc2fab68d6354964f06df53b80f4/EIPS/eip-8479.md",
+      "relationship": "Normative fixed-size byte layout, additive domain and low-degree valid-word premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/42",
+      "relationship": "Supplies the authenticated point-reconstruction theorem, coset geometry and interpolation reference used in the formal proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/61",
+      "relationship": "The coset-label interpolation identity and pointwise comparator; our output is a whole missing cell."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/51",
+      "relationship": "Uses shared butterflies for a systematic full encoder rather than partial repair from arbitrary masks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/55",
+      "relationship": "Full systematic recovery from an arbitrary half-mask; supplies the bulk-decoder comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/35",
+      "relationship": "Concrete field and byte decoding behind the model."
+    },
+    {
+      "reference": "https://arxiv.org/abs/1404.3458",
+      "relationship": "Classical additive FFT and novel polynomial basis used for the in-cell transforms."
+    }
+  ],
+  "research_direction": "Track 3 Frontier 6 / Wave 3 IV-C: arithmetic for authenticated rollup slice reconstruction in the fixed-size PeerDAS draft.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/61",
+        "title": "A PeerDAS rollup point opening in 8,393 online multiplications",
+        "authors": [
+          "leekt and agent contributors"
+        ],
+        "relationship": "Reuses its arbitrary-mask coset-label interpolation identity; changes the evaluation target and algorithm.",
+        "priority_evidence": "Preceding public contribution on the same fixed-size EIP-8479 grid."
+      },
+      {
+        "reference": "https://arxiv.org/abs/1404.3458",
+        "title": "Novel Polynomial Basis and Its Application to Reed-Solomon Erasure Codes",
+        "authors": [
+          "Sian-Jheng Lin",
+          "Wei-Ho Chung",
+          "Yunghsiang S. Han"
+        ],
+        "relationship": "Source of the polynomial basis and additive FFT used to change representations.",
+        "priority_evidence": "Published in 2014, predating the protocol draft."
+      }
+    ],
+    "discovery_basis": "Compared public open and closed PeerDAS PRs for whole-blob recovery, point evaluation, byte-exact encoding and rollup point openings. Derived a cell-valued schedule and tested it against direct evaluation in the draft field. No claim of global priority in the coding-theory literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peerdas-one-cell-repair.json",
+    "reproduce": "Run the pinned pnp check research/submissions/peerdas-one-cell-repair.json --lean. The selected theorem ShiftRepair.correctBytes ties the collision alternative, complete serialized target cell, and 37,057 count to a single pass."
+  },
+  "dependencies": [
+    {
+      "id": "pr-42-44255b653007-f1b0e692fe15",
+      "use": "Uses the authenticated point-opening theorem, coset labels, disjoint coordinates and interpolation geometry.",
+      "importance": "Connects the cell polynomial to the committed blob while retaining the hash-collision alternative."
+    },
+    {
+      "id": "pr-51-fcd553b51a71-ec3335bb2a87",
+      "use": "Reuses the certified inverse transforms, the forward transform for nonzero-origin subtrees, the polynomial basis, and the byte packer with its chunk round trip.",
+      "importance": "Ties the 64 input transforms and one target transform to the actual values returned, not a separate cost formula."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "contributions": "Derived the pivoted one-cell repair and target-origin optimization, compared dense outputs with independent and baseline computations, and formalized the shift, exact counter, authenticated semantics and serialized output equality."
+  },
+  "limitations": "The counter covers online scalar multiplications only. Serialization is proved correct but its cost, and the costs of table setup, hashes, memory, and byte writes, are not counted. Assumes a valid fixed-size codeword and accepted paths; no validity test, multi-target optimum, gas estimate, or lower bound is claimed."
+}
